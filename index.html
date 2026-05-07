@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Random Passage</title>
+<style>
+  :root {
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    background: #0a0a0a;
+    color: #f5f5f5;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    gap: 32px;
+  }
+  button {
+    appearance: none;
+    border: none;
+    cursor: pointer;
+    background: #f5f5f5;
+    color: #0a0a0a;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    padding: 22px 44px;
+    border-radius: 999px;
+    transition: transform 120ms ease, background 120ms ease;
+    min-width: 220px;
+    touch-action: manipulation;
+  }
+  button:active { transform: scale(0.97); background: #d4d4d4; }
+  button:disabled { opacity: 0.6; cursor: default; }
+  #label {
+    min-height: 1.4em;
+    font-size: 0.95rem;
+    color: #a3a3a3;
+    text-align: center;
+    max-width: 80vw;
+  }
+</style>
+</head>
+<body>
+  <button id="play">Play</button>
+  <div id="label"></div>
+
+  <script>
+    const tracks = [
+      "Objectivity Passage.mp3",
+      "Sea of Cortez Passage.mp3",
+      "The Creative Act Passage.mp3",
+      "Thinking in Systems Passage.mp3"
+    ];
+
+    const btn = document.getElementById("play");
+    const label = document.getElementById("label");
+    let audio = null;
+    let lastIndex = -1;
+
+    function pickIndex() {
+      if (tracks.length <= 1) return 0;
+      let i;
+      do { i = Math.floor(Math.random() * tracks.length); } while (i === lastIndex);
+      lastIndex = i;
+      return i;
+    }
+
+    btn.addEventListener("click", () => {
+      if (audio) {
+        audio.pause();
+        audio.currentTime = 0;
+      }
+      const i = pickIndex();
+      const file = tracks[i];
+      audio = new Audio(encodeURIComponent(file));
+      audio.preload = "auto";
+      label.textContent = file.replace(/\.mp3$/i, "");
+      btn.textContent = "Playing…";
+      btn.disabled = true;
+      audio.addEventListener("ended", () => {
+        btn.textContent = "Play again";
+        btn.disabled = false;
+      });
+      audio.addEventListener("error", () => {
+        label.textContent = "Could not load audio.";
+        btn.textContent = "Try again";
+        btn.disabled = false;
+      });
+      audio.play().catch(() => {
+        btn.textContent = "Tap to play";
+        btn.disabled = false;
+      });
+    });
+  </script>
+</body>
+</html>
